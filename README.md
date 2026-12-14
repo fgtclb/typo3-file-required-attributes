@@ -72,6 +72,25 @@ handle with TCA.
 A required column counts as missing when it is empty or holds only whitespace. A required radio, select
 or check column also counts as missing on `0`, the value of its "not set" item.
 
+## Adjusting the required columns
+
+The PSR-14 event `FGTCLB\FileRequiredAttributes\Event\PostRequiredFieldCheckEvent` is dispatched for every
+file reference of a datamap, before its required columns are checked. A listener can replace the required
+columns with `setRequiredColumns()`, an empty array skips the check.
+
+| Method                | Returns                                                                          |
+|-----------------------|----------------------------------------------------------------------------------|
+| `getData()`           | The datamap row of the reference, which may hold only some of its fields.        |
+| `getRecordId()`       | The uid (`int`) of an existing reference, the `NEW…` placeholder (`string`) of a new one. `null` when the event was created without it. |
+| `isNewRecord()`       | Whether the reference is new: a record id that is not an integer, as the DataHandler decides it. `false` without a record id. |
+| `getRequiredColumns()` | The columns required for the file type of the reference.                        |
+
+Imports, the list module or CLI commands often write partial datamaps. A listener that needs a field missing
+there reads it from the stored record by `getRecordId()`. Remove the `HiddenRestriction` from that query: a
+hidden reference is found only without it, and unhiding a reference in the list module sends only
+`['hidden' => 0]`, so a listener that does not find the record leaves the check active and the reference is
+hidden again.
+
 ## Supported Versions
 
 | Version | Supported          | End of Support |
