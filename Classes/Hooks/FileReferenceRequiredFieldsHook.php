@@ -50,6 +50,8 @@ final class FileReferenceRequiredFieldsHook
 
         foreach ($dataHandler->datamap['sys_file_reference'] as $id => $reference) {
             $fileId = null;
+            // Existing references reach the event as int, new ones keep their "NEW…" placeholder.
+            $recordId = $id;
             // ID set, we have an original record
             if (MathUtility::canBeInterpretedAsInteger($id)) {
                 $originalReference = $this->detectReference((int)$id);
@@ -71,7 +73,8 @@ final class FileReferenceRequiredFieldsHook
             } // fallback to table_id and split
             else {
                 [, $idSplit] = BackendUtility::splitTable_Uid((string)$id);
-                $originalReference = $this->detectReference((int)$idSplit);
+                $recordId = (int)$idSplit;
+                $originalReference = $this->detectReference($recordId);
             }
             if (array_key_exists('uid_local', $originalReference)) {
                 $fileId = $originalReference['uid_local'];
@@ -93,7 +96,13 @@ final class FileReferenceRequiredFieldsHook
             $requiredColumns = $requiredColumnsMatrix[$originalFile['type']] ?? [];
 
             /** @var PostRequiredFieldCheckEvent $event */
-            $event = $this->eventDispatcher->dispatch(new PostRequiredFieldCheckEvent($reference, $requiredColumns));
+            $event = $this->eventDispatcher->dispatch(
+                new PostRequiredFieldCheckEvent(
+                    $reference,
+                    $requiredColumns,
+                    $recordId
+                )
+            );
             $requiredColumns = $event->getRequiredColumns();
 
             // Skip required field check
