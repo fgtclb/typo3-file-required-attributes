@@ -141,8 +141,8 @@ Prerequisites:
 ```bash
 echo '>> Create release' ; \
   RELEASE_BRANCH='main' ; \
-  RELEASE_VERSION='3.0.0' ; \
-  DEV_VERSION='3.0.1' ; \
+  RELEASE_VERSION='3.1.0' ; \
+  DEV_VERSION='3.1.1' ; \
   echo ">> Checkout branches" && \
   git checkout ${RELEASE_BRANCH} && \
   git fetch --all && \
